@@ -2,7 +2,7 @@
 import { theme } from "../data/data";
 import Btn from "../components/Btn";
 
-function BookingPage({ provider, setPage }) {
+function BookingPage({ provider, setPage, location }) {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState({
     date: "", time: "", problem: "",
@@ -27,8 +27,6 @@ function BookingPage({ provider, setPage }) {
 
   return (
     <div style={{ minHeight: "100vh", background: theme.bg }}>
-
-      {/* Header */}
       <div style={{ background: "#fff", padding: "16px 20px", borderBottom: "1px solid " + theme.border, display: "flex", alignItems: "center", gap: 14 }}>
         <button onClick={() => setPage("provider")} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 20, color: theme.textMuted }}>←</button>
         <div>
@@ -37,7 +35,6 @@ function BookingPage({ provider, setPage }) {
         </div>
       </div>
 
-      {/* Step Indicator */}
       <div style={{ display: "flex", gap: 4, padding: "16px 20px 0" }}>
         {[1,2,3].map(s => (
           <div key={s} style={{ flex: 1, height: 4, borderRadius: 4, background: step >= s ? theme.primary : theme.border, transition: "all 0.3s" }} />
@@ -46,42 +43,46 @@ function BookingPage({ provider, setPage }) {
 
       <div style={{ padding: "20px 20px 100px" }}>
 
-        {/* Step 1 — Date & Time */}
         {step === 1 && (
           <div>
             <h2 style={{ fontSize: 18, fontWeight: 700, color: theme.dark, marginBottom: 4 }}>Date & Time</h2>
             <p style={{ fontSize: 13, color: theme.textMuted, marginBottom: 20 }}>Apni convenient timing choose karo</p>
-
             <label style={labelStyle}>Tarikh (Date)</label>
             <input type="date" value={form.date} onChange={e => setForm(p => ({ ...p, date: e.target.value }))} style={inputStyle} min={new Date().toISOString().split("T")[0]} />
-
             <label style={labelStyle}>Waqt (Time)</label>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 20 }}>
               {timeSlots.map(t => (
-                <button key={t} onClick={() => setForm(p => ({ ...p, time: t }))} style={{ padding: "10px 4px", borderRadius: 10, border: "1.5px solid " + (form.time === t ? theme.primary : theme.border), background: form.time === t ? theme.primaryGlow : "#fff", color: form.time === t ? theme.primary : theme.textMuted, fontSize: 11, fontWeight: 600, cursor: "pointer", transition: "all 0.2s" }}>{t}</button>
+                <button key={t} onClick={() => setForm(p => ({ ...p, time: t }))} style={{ padding: "10px 4px", borderRadius: 10, border: "1.5px solid " + (form.time === t ? theme.primary : theme.border), background: form.time === t ? theme.primaryGlow : "#fff", color: form.time === t ? theme.primary : theme.textMuted, fontSize: 11, fontWeight: 600, cursor: "pointer" }}>{t}</button>
               ))}
             </div>
-
             <Btn onClick={() => form.date && form.time && setStep(2)} style={{ width: "100%", padding: "14px", fontSize: 15, opacity: form.date && form.time ? 1 : 0.5 }}>Next →</Btn>
           </div>
         )}
 
-        {/* Step 2 — Problem Description + Media */}
         {step === 2 && (
           <div>
-            <h2 style={{ fontSize: 18, fontWeight: 700, color: theme.dark, marginBottom: 4 }}>Problem Batao</h2>
-            <p style={{ fontSize: 13, color: theme.textMuted, marginBottom: 20 }}>Photo/video bhejo taake provider ready aakar aaye</p>
+            <h2 style={{ fontSize: 18, fontWeight: 700, color: theme.dark, marginBottom: 4 }}>Problem & Location</h2>
+            <p style={{ fontSize: 13, color: theme.textMuted, marginBottom: 20 }}>Problem batao aur location set karo</p>
 
             <label style={labelStyle}>Problem Description</label>
-            <textarea value={form.problem} onChange={e => setForm(p => ({ ...p, problem: e.target.value }))} placeholder="e.g. Bathroom mein pipe leak ho rahi hai, paani zyada aa raha hai..." style={{ ...inputStyle, height: 100, resize: "none" }} />
+            <textarea value={form.problem} onChange={e => setForm(p => ({ ...p, problem: e.target.value }))} placeholder="e.g. Bathroom mein pipe leak ho rahi hai..." style={{ ...inputStyle, height: 100, resize: "none" }} />
 
-            {/* Image Upload */}
-            <label style={labelStyle}>📸 Photos Upload Karo (Optional)</label>
-            <div style={{ border: "2px dashed " + theme.borderMid, borderRadius: 12, padding: 20, textAlign: "center", marginBottom: 12, cursor: "pointer", background: theme.surface }}
-              onClick={() => document.getElementById("imgInput").click()}>
+            <label style={labelStyle}>📍 Apni Location</label>
+            <div onClick={() => setPage("map")} style={{ border: "2px dashed " + (location ? theme.primary : theme.borderMid), borderRadius: 12, padding: 16, marginBottom: 12, cursor: "pointer", background: location ? theme.primaryGlow : theme.surface, display: "flex", alignItems: "center", gap: 12 }}>
+              <span style={{ fontSize: 24 }}>🗺️</span>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: location ? theme.primary : theme.textMuted }}>
+                  {location ? "Location Set ✅" : "Map se Location Choose Karo"}
+                </div>
+                {location && <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 2 }}>{location.lat.toFixed(4)}, {location.lng.toFixed(4)}</div>}
+                {location?.address && <div style={{ fontSize: 11, color: theme.textMuted }}>{location.address}</div>}
+              </div>
+            </div>
+
+            <label style={labelStyle}>📸 Photos (Optional)</label>
+            <div style={{ border: "2px dashed " + theme.borderMid, borderRadius: 12, padding: 20, textAlign: "center", marginBottom: 12, cursor: "pointer", background: theme.surface }} onClick={() => document.getElementById("imgInput").click()}>
               <div style={{ fontSize: 28, marginBottom: 8 }}>📷</div>
               <div style={{ fontSize: 13, fontWeight: 600, color: theme.primary }}>Photos Select Karo</div>
-              <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 4 }}>JPG, PNG — max 5MB each</div>
               <input id="imgInput" type="file" accept="image/*" multiple style={{ display: "none" }}
                 onChange={e => {
                   const files = Array.from(e.target.files).map(f => URL.createObjectURL(f));
@@ -99,31 +100,6 @@ function BookingPage({ provider, setPage }) {
               </div>
             )}
 
-            {/* Video Upload */}
-            <label style={labelStyle}>🎥 Video Upload Karo (Optional)</label>
-            <div style={{ border: "2px dashed " + theme.borderMid, borderRadius: 12, padding: 20, textAlign: "center", marginBottom: 20, cursor: "pointer", background: theme.surface }}
-              onClick={() => document.getElementById("vidInput").click()}>
-              <div style={{ fontSize: 28, marginBottom: 8 }}>🎬</div>
-              <div style={{ fontSize: 13, fontWeight: 600, color: theme.primary }}>Video Select Karo</div>
-              <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 4 }}>MP4 — max 50MB</div>
-              <input id="vidInput" type="file" accept="video/*" multiple style={{ display: "none" }}
-                onChange={e => {
-                  const files = Array.from(e.target.files).map(f => ({ url: URL.createObjectURL(f), name: f.name }));
-                  setForm(p => ({ ...p, videos: [...p.videos, ...files] }));
-                }} />
-            </div>
-            {form.videos.length > 0 && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
-                {form.videos.map((v, i) => (
-                  <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, background: theme.primaryGlow, borderRadius: 10, padding: "10px 14px", border: "1px solid " + theme.borderMid }}>
-                    <span style={{ fontSize: 20 }}>🎬</span>
-                    <span style={{ fontSize: 12, color: theme.dark, flex: 1 }}>{v.name}</span>
-                    <button onClick={() => setForm(p => ({ ...p, videos: p.videos.filter((_, j) => j !== i) }))} style={{ background: "none", border: "none", color: theme.danger, cursor: "pointer", fontSize: 16 }}>✕</button>
-                  </div>
-                ))}
-              </div>
-            )}
-
             <div style={{ display: "flex", gap: 10 }}>
               <Btn variant="outline" onClick={() => setStep(1)} style={{ flex: 1, padding: "12px" }}>← Back</Btn>
               <Btn onClick={() => setStep(3)} style={{ flex: 2, padding: "12px", fontSize: 15 }}>Review →</Btn>
@@ -131,13 +107,11 @@ function BookingPage({ provider, setPage }) {
           </div>
         )}
 
-        {/* Step 3 — Confirm */}
         {step === 3 && (
           <div>
             <h2 style={{ fontSize: 18, fontWeight: 700, color: theme.dark, marginBottom: 4 }}>Booking Confirm Karein</h2>
-            <p style={{ fontSize: 13, color: theme.textMuted, marginBottom: 20 }}>Sab details check karo phir confirm karo</p>
+            <p style={{ fontSize: 13, color: theme.textMuted, marginBottom: 20 }}>Sab details check karo</p>
 
-            {/* Provider Info */}
             <div style={{ background: "#fff", borderRadius: 14, padding: 16, border: "1px solid " + theme.border, marginBottom: 12 }}>
               <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
                 <div style={{ width: 48, height: 48, borderRadius: 12, background: provider.color + "18", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 800, color: provider.color }}>{provider.avatar}</div>
@@ -148,13 +122,12 @@ function BookingPage({ provider, setPage }) {
               </div>
             </div>
 
-            {/* Details */}
             {[
               { label: "📅 Date", value: form.date },
               { label: "🕐 Time", value: form.time },
               { label: "💰 Price", value: provider.price },
+              { label: "📍 Location", value: location ? `${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}` : "Set nahi ki" },
               { label: "📸 Photos", value: form.images.length + " attached" },
-              { label: "🎥 Videos", value: form.videos.length + " attached" },
             ].map(d => (
               <div key={d.label} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid " + theme.border }}>
                 <span style={{ fontSize: 13, color: theme.textMuted }}>{d.label}</span>
@@ -164,22 +137,20 @@ function BookingPage({ provider, setPage }) {
 
             {form.problem && (
               <div style={{ background: theme.surface, borderRadius: 10, padding: 12, marginTop: 12, border: "1px solid " + theme.border }}>
-                <div style={{ fontSize: 11, color: theme.textMuted, marginBottom: 4 }}>Problem Description:</div>
+                <div style={{ fontSize: 11, color: theme.textMuted, marginBottom: 4 }}>Problem:</div>
                 <div style={{ fontSize: 13, color: theme.dark }}>{form.problem}</div>
               </div>
             )}
 
             <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
               <Btn variant="outline" onClick={() => setStep(2)} style={{ flex: 1, padding: "12px" }}>← Back</Btn>
-              <Btn onClick={() => setPage("bookings")} style={{ flex: 2, padding: "14px", fontSize: 15, boxShadow: "0 4px 12px rgba(29,78,216,0.25)" }}>Confirm Booking ✓</Btn>
+              <Btn onClick={() => setPage("payment")} style={{ flex: 2, padding: "14px", fontSize: 15 }}>Confirm Booking ✓</Btn>
             </div>
           </div>
         )}
-
       </div>
     </div>
   );
 }
 
 export default BookingPage;
-
